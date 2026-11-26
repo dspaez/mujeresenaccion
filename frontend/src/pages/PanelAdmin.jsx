@@ -39,7 +39,8 @@ export default function PanelAdmin() {
       const admin = await esAdmin()
       if (!activo) return
       if (!admin) {
-        await cerrarSesion()
+        // No se cierra la sesión: puede ser una usuaria registrada sin
+        // contraseña (sesión anónima) y perdería su cuenta.
         navigate('/admin/login', { replace: true })
         return
       }

@@ -1,13 +1,21 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { registrarse } from '../services/auth'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { registrarConNombre, obtenerPerfilActual } from '../services/auth'
 
 export default function Registro() {
-  const navigate = useNavigate()
   const [form, setForm] = useState({ nombre: '', entidad: '' })
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
-  const [exito, setExito] = useState(false)
+  // exito: null = mostrar formulario; { nombre, nueva } = mostrar bienvenida
+  const [exito, setExito] = useState(null)
+
+  // Si la usuaria ya se registró en este navegador, darle la bienvenida
+  // en lugar de crear otra cuenta
+  useEffect(() => {
+    obtenerPerfilActual().then((perfil) => {
+      if (perfil?.anonima) setExito({ nombre: perfil.nombre, nueva: false })
+    })
+  }, [])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -16,15 +24,20 @@ export default function Registro() {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    if (!form.nombre || !form.entidad) {
+    const nombre = form.nombre.trim().replace(/\s+/g, ' ')
+    if (!nombre || !form.entidad) {
       setError('Por favor, complete todos los campos.')
+      return
+    }
+    if (nombre.length < 3) {
+      setError('Escribe tu nombre completo.')
       return
     }
 
     setCargando(true)
     setError('')
 
-    const { ok, error: authError } = await registrarse(form.nombre, form.entidad)
+    const { ok, error: authError } = await registrarConNombre(nombre, form.entidad)
 
     setCargando(false)
 
@@ -33,7 +46,7 @@ export default function Registro() {
       return
     }
 
-    setExito(true)
+    setExito({ nombre, nueva: true })
   }
 
   if (exito) {
@@ -60,7 +73,11 @@ export default function Registro() {
             fontWeight: 'bold', 
             color: '#d63384', 
             margin: '0 0 0.5rem 0' 
-          }}>¡Listo!</h1>
+          }}>
+            {exito.nueva
+              ? `¡Listo, ${exito.nombre.split(' ')[0]}!`
+              : `¡Hola de nuevo, ${exito.nombre.split(' ')[0]}!`}
+          </h1>
           <p style={{ 
             color: '#666', 
             fontSize: 'clamp(0.85rem, 2.5vw, 0.9rem)', 
@@ -211,7 +228,7 @@ export default function Registro() {
               <option value="">¿A qué entidad perteneces?</option>
               <option value="MIES">MIES</option>
               <option value="Gobierno Municipal">Gobierno Municipal</option>
-              <option value="Instituto Rumilahui">Instituto Rumiñahui</option>
+              <option value="Instituto Rumiñahui">Instituto Rumiñahui</option>
               <option value="Otra">Otra</option>
             </select>
           </div>

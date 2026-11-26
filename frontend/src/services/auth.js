@@ -17,6 +17,46 @@ export async function registrarse(correo, password, nombre) {
   }
 }
 
+// Registrar una usuaria solo con nombre y entidad, sin correo ni contraseña.
+// Usa el inicio de sesión anónimo de Supabase: la cuenta queda guardada en
+// este navegador. El perfil (nombre y entidad) lo crea un trigger en la BD
+// (migración 007_registro_sin_contrasena.sql).
+export async function registrarConNombre(nombre, entidad) {
+  try {
+    const { data, error } = await supabase.auth.signInAnonymously({
+      options: {
+        data: { nombre, entidad },
+      },
+    });
+    if (error) {
+      if (error.message?.toLowerCase().includes('anonymous sign-ins are disabled')) {
+        return { ok: false, data: null, error: 'El registro no está disponible en este momento.' };
+      }
+      return { ok: false, data: null, error: error.message };
+    }
+    return { ok: true, data, error: null };
+  } catch {
+    return { ok: false, data: null, error: 'No se pudo completar el registro. Intenta de nuevo.' };
+  }
+}
+
+// Obtener el perfil de la usuaria con sesión activa (nombre, entidad, rol)
+export async function obtenerPerfilActual() {
+  try {
+    const { data: sesion } = await supabase.auth.getSession();
+    const user = sesion?.session?.user;
+    if (!user) return null;
+    const { data } = await supabase
+      .from('perfiles')
+      .select('nombre, entidad, rol')
+      .eq('id', user.id)
+      .maybeSingle();
+    return data ? { ...data, anonima: Boolean(user.is_anonymous) } : null;
+  } catch {
+    return null;
+  }
+}
+
 // Iniciar sesión de administrador (RF-ADM-02)
 export async function iniciarSesion(correo, password) {
   try {

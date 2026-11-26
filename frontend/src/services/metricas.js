@@ -1,10 +1,12 @@
 import { supabase } from '../lib/supabaseClient'
 
 // Contar filas de una tabla sin descargar los datos
-async function contar(tabla) {
-  const { count, error } = await supabase
+async function contar(tabla, filtro = null) {
+  let consulta = supabase
     .from(tabla)
     .select('*', { count: 'exact', head: true })
+  if (filtro) consulta = consulta.eq(filtro[0], filtro[1])
+  const { count, error } = await consulta
   if (error) throw error
   return count ?? 0
 }
@@ -29,11 +31,12 @@ export async function registrarVisualizacion(recursoId) {
 // Devuelve totales y los recursos más vistos.
 export async function obtenerResumen() {
   try {
-    const [totalModulos, totalRecursos, totalSugerencias, totalVistas] = await Promise.all([
+    const [totalModulos, totalRecursos, totalSugerencias, totalVistas, totalUsuarias] = await Promise.all([
       contar('modulos'),
       contar('recursos'),
       contar('sugerencias'),
       contar('visualizaciones'),
+      contar('perfiles', ['rol', 'visitante']),
     ])
 
     const { data: vistas, error } = await supabase
@@ -62,7 +65,7 @@ export async function obtenerResumen() {
 
     return {
       ok: true,
-      data: { totalModulos, totalRecursos, totalSugerencias, totalVistas, recursosPopulares },
+      data: { totalModulos, totalRecursos, totalSugerencias, totalVistas, totalUsuarias, recursosPopulares },
       error: null,
     }
   } catch (e) {

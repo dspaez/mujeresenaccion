@@ -42,7 +42,8 @@ export default function ResumenAdmin({ irA }) {
 
       {resumen && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+            <Indicador icono="fa-user-group" valor={resumen.totalUsuarias} etiqueta="Usuarias registradas" />
             <Indicador icono="fa-eye" valor={resumen.totalVistas} etiqueta="Visualizaciones" />
             <Indicador icono="fa-layer-group" valor={resumen.totalModulos} etiqueta="Módulos" />
             <Indicador icono="fa-photo-film" valor={resumen.totalRecursos} etiqueta="Recursos" />
