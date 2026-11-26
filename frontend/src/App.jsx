@@ -5,6 +5,7 @@ import Index from './index';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
 import LoginAdmin from './pages/LoginAdmin';
+import PanelAdmin from './pages/PanelAdmin';
 import HomeModulos from './pages/HomeModulos';
 import Nutricion from "./pages/Nutricion";
 import ImagenPersonal from "./pages/ImagenPersonal";
@@ -144,6 +145,8 @@ function SeccionComoFunciona() {
 function Layout() {
   const ubicacion = useLocation();
   const esPantallaPrincipal = ubicacion.pathname === "/";
+  // Las pantallas de administración tienen su propio diseño, sin el pie público
+  const esZonaAdmin = ubicacion.pathname.startsWith("/admin");
 
   return (
     <div style={{
@@ -195,12 +198,13 @@ function Layout() {
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
           <Route path="/admin/login" element={<LoginAdmin />} />
+          <Route path="/admin" element={<PanelAdmin />} />
         </Routes>
       </div>
 
       {esPantallaPrincipal && <Footer />}
 
-      {!esPantallaPrincipal && (
+      {!esPantallaPrincipal && !esZonaAdmin && (
         <div style={{
           width: '100%',
           padding: 'clamp(16px, 4vw, 20px) clamp(10px, 2.5vw, 20px)',
