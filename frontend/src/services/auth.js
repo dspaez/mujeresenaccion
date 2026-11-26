@@ -78,7 +78,7 @@ export async function esAdmin() {
       .single();
 
     if (error || !data) return false;
-    return data.rol === 'admin';
+    return data.rol === 'administrador';
   } catch (e) {
     return false;
   }
