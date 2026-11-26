@@ -284,7 +284,7 @@ export default function ModuloDetalle() {
                                         onClick={() => registrarVisualizacion(img.id)}
                                         className="block bg-white border border-pink-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                                     >
-                                        <img src={img.url_archivo} alt={img.titulo} loading="lazy" className="w-full h-48 object-cover" />
+                                        <img src={img.url_archivo} alt={img.titulo} loading="lazy" className="w-full aspect-[4/3] object-contain bg-[#fdf5f0]" />
                                         <div className="p-4">
                                             <h3 className="font-bold" style={{ color: ROSA }}>{img.titulo}</h3>
                                             {img.descripcion && (
