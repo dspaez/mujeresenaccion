@@ -1,4 +1,4 @@
-import "./Navbar.css";
+import "./navbar.css";
 import LogoMies from '../assets/logoMies.png';
 
 export default function Navbar() {
