@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import Captcha from '../components/Captcha'
+import { captchaActivo, MENSAJE_CAPTCHA_PENDIENTE } from '../lib/captcha'
 import { Link, useNavigate } from 'react-router-dom'
 import { iniciarSesion } from '../services/auth'
 
@@ -7,6 +9,8 @@ export default function Login() {
   const [form, setForm] = useState({ correo: '', password: '' })
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const captchaRef = useRef(null)
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -20,10 +24,17 @@ export default function Login() {
       return
     }
 
+    if (captchaActivo && !captchaToken) {
+      setError(MENSAJE_CAPTCHA_PENDIENTE)
+      return
+    }
+
     setCargando(true)
     setError('')
 
-    const { ok, error: authError } = await iniciarSesion(form.correo, form.password)
+    const { ok, error: authError } = await iniciarSesion(form.correo, form.password, captchaToken)
+    captchaRef.current?.reset()
+    setCaptchaToken('')
 
     setCargando(false)
 
@@ -69,6 +80,9 @@ export default function Login() {
               className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400"
             />
           </div>
+
+          <Captcha ref={captchaRef} onToken={setCaptchaToken} />
+
 
           <button
             type="submit"

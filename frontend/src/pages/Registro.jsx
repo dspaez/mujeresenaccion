@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Captcha from '../components/Captcha'
+import { captchaActivo, MENSAJE_CAPTCHA_PENDIENTE } from '../lib/captcha'
 import { Link } from 'react-router-dom'
 import { registrarConNombre, obtenerPerfilActual } from '../services/auth'
 
@@ -6,6 +8,8 @@ export default function Registro() {
   const [form, setForm] = useState({ nombre: '', entidad: '' })
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const captchaRef = useRef(null)
   // exito: null = mostrar formulario; { nombre, nueva } = mostrar bienvenida
   const [exito, setExito] = useState(null)
 
@@ -34,10 +38,17 @@ export default function Registro() {
       return
     }
 
+    if (captchaActivo && !captchaToken) {
+      setError(MENSAJE_CAPTCHA_PENDIENTE)
+      return
+    }
+
     setCargando(true)
     setError('')
 
-    const { ok, error: authError } = await registrarConNombre(nombre, form.entidad)
+    const { ok, error: authError } = await registrarConNombre(nombre, form.entidad, captchaToken)
+    captchaRef.current?.reset()
+    setCaptchaToken('')
 
     setCargando(false)
 
@@ -232,6 +243,9 @@ export default function Registro() {
               <option value="Otra">Otra</option>
             </select>
           </div>
+
+          <Captcha ref={captchaRef} onToken={setCaptchaToken} />
+
 
           <button
             type="submit"

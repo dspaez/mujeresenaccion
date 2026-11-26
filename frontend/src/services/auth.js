@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { mensajeErrorCaptcha } from '../lib/captcha';
 
 // Registrar una nueva usuaria
 export async function registrarse(correo, password, nombre) {
@@ -21,14 +22,18 @@ export async function registrarse(correo, password, nombre) {
 // Usa el inicio de sesión anónimo de Supabase: la cuenta queda guardada en
 // este navegador. El perfil (nombre y entidad) lo crea un trigger en la BD
 // (migración 007_registro_sin_contrasena.sql).
-export async function registrarConNombre(nombre, entidad) {
+// captchaToken: token de Cloudflare Turnstile (obligatorio si el CAPTCHA está activo en Supabase)
+export async function registrarConNombre(nombre, entidad, captchaToken) {
   try {
     const { data, error } = await supabase.auth.signInAnonymously({
       options: {
         data: { nombre, entidad },
+        captchaToken: captchaToken || undefined,
       },
     });
     if (error) {
+      const errorCaptcha = mensajeErrorCaptcha(error.message);
+      if (errorCaptcha) return { ok: false, data: null, error: errorCaptcha };
       if (error.message?.toLowerCase().includes('anonymous sign-ins are disabled')) {
         return { ok: false, data: null, error: 'El registro no está disponible en este momento.' };
       }
@@ -58,13 +63,17 @@ export async function obtenerPerfilActual() {
 }
 
 // Iniciar sesión de administrador (RF-ADM-02)
-export async function iniciarSesion(correo, password) {
+// captchaToken: token de Cloudflare Turnstile (obligatorio si el CAPTCHA está activo en Supabase)
+export async function iniciarSesion(correo, password, captchaToken) {
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: correo,
       password: password,
+      options: { captchaToken: captchaToken || undefined },
     });
-    if (error) return { ok: false, data: null, error: error.message };
+    if (error) {
+      return { ok: false, data: null, error: mensajeErrorCaptcha(error.message) || error.message };
+    }
     return { ok: true, data, error: null };
   } catch (e) {
     return { ok: false, data: null, error: 'No se pudo iniciar sesión. Intenta de nuevo.' };

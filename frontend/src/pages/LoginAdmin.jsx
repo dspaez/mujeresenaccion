@@ -1,6 +1,8 @@
 // LoginAdmin - basado en diseño de Teo Valderramo, adaptado a la paleta de Mujer en Acción
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Captcha from '../components/Captcha'
+import { captchaActivo, MENSAJE_CAPTCHA_PENDIENTE } from '../lib/captcha'
 import { Link, useNavigate } from 'react-router-dom'
 import LogoMies from '../assets/logoMies.png'
 import { iniciarSesion, esAdmin, cerrarSesion, obtenerSesion } from '../services/auth'
@@ -11,6 +13,8 @@ export default function LoginAdmin() {
   const [mostrarPassword, setMostrarPassword] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const captchaRef = useRef(null)
 
   // Si ya hay una sesión de administradora abierta, ir directo al panel
   useEffect(() => {
@@ -31,10 +35,17 @@ export default function LoginAdmin() {
       return
     }
 
+    if (captchaActivo && !captchaToken) {
+      setError(MENSAJE_CAPTCHA_PENDIENTE)
+      return
+    }
+
     setCargando(true)
     setError('')
 
-    const { ok, error: authError } = await iniciarSesion(form.correo, form.password)
+    const { ok, error: authError } = await iniciarSesion(form.correo, form.password, captchaToken)
+    captchaRef.current?.reset()
+    setCaptchaToken('')
 
     if (!ok) {
       setCargando(false)
@@ -124,6 +135,9 @@ export default function LoginAdmin() {
               <i className={`fa-solid ${mostrarPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
             </button>
           </div>
+
+          <Captcha ref={captchaRef} onToken={setCaptchaToken} className="mb-5" />
+
 
           <button
             type="submit"
