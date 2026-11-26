@@ -1,8 +1,9 @@
-// LoginAdmin - basado en diseño de Teo Valderramo
+// LoginAdmin - basado en diseño de Teo Valderramo, adaptado a la paleta de Mujer en Acción
 
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { iniciarSesion, esAdmin, cerrarSesion } from '../services/auth'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import LogoMies from '../assets/logoMies.png'
+import { iniciarSesion, esAdmin, cerrarSesion, obtenerSesion } from '../services/auth'
 
 export default function LoginAdmin() {
   const navigate = useNavigate()
@@ -10,6 +11,13 @@ export default function LoginAdmin() {
   const [mostrarPassword, setMostrarPassword] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
+
+  // Si ya hay una sesión de administradora abierta, ir directo al panel
+  useEffect(() => {
+    obtenerSesion().then(async ({ data: sesion }) => {
+      if (sesion && (await esAdmin())) navigate('/admin', { replace: true })
+    })
+  }, [navigate])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -47,81 +55,88 @@ export default function LoginAdmin() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#07152d] to-[#0c1f42]">
-      <div className="w-full max-w-[420px] bg-[#13203f] rounded-[30px] p-10 text-center shadow-[0_0_25px_rgba(0,255,255,0.15)]">
-        <div className="mb-4 flex justify-center">
-          <svg viewBox="0 0 100 100" fill="#00E5FF" className="w-20 h-20">
-            <circle cx="50" cy="20" r="10" />
-            <path d="M30 55c0-12 9-20 20-20s20 8 20 20v5H30z" />
-            <path
-              d="M70 35l15 5v15c0 12-8 22-15 25-7-3-15-13-15-25V40z"
-              fill="none"
-              stroke="#00E5FF"
-              strokeWidth="4"
-            />
-          </svg>
-        </div>
+    <div className="min-h-screen flex items-center justify-center px-4 py-10" style={{ backgroundColor: '#fdf5f0' }}>
+      <div className="w-full max-w-[420px] bg-white rounded-2xl p-8 sm:p-10 text-center shadow-lg border border-pink-100">
+        <img
+          src={LogoMies}
+          alt="Logo Ministerio de Inclusión Económica y Social"
+          className="h-14 w-auto mx-auto mb-5"
+        />
 
-        <h1 className="text-white text-4xl font-bold mb-2">BellaForma</h1>
-        <p className="text-[#c9d1e2] text-base mb-8">Panel Administrativo</p>
+        <h1
+          className="text-[#d63384] text-2xl sm:text-3xl font-black uppercase tracking-wide mb-1"
+          style={{ fontFamily: "'Montserrat', 'Arial Black', sans-serif" }}
+        >
+          Mujer en Acción
+        </h1>
+        <p className="text-[#664455] text-sm mb-8">
+          <i className="fa-solid fa-user-shield text-[#d63384] mr-1.5"></i>
+          Acceso para administradoras
+        </p>
 
         {error && (
-          <div className="bg-red-100 text-red-600 rounded-lg p-3 mb-5 text-sm text-left">
+          <div className="bg-red-50 text-red-600 border border-red-100 rounded-xl p-3 mb-5 text-sm text-left">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="text-left">
+          <label className="block text-sm font-semibold text-[#664455] mb-1.5" htmlFor="correo">
+            Correo electrónico
+          </label>
           <div className="relative mb-5">
-            <i className="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+            <i className="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-[#d63384]/60"></i>
             <input
+              id="correo"
               type="email"
               name="correo"
               value={form.correo}
               onChange={handleChange}
-              placeholder="Correo electrónico"
+              placeholder="tucorreo@ejemplo.com"
+              autoComplete="email"
               required
-              className="w-full pl-11 pr-4 py-4 rounded-2xl bg-[#f4f0c9] text-base outline-none focus:shadow-[0_0_10px_#00f7ff]"
+              className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-pink-200 text-sm text-[#3d2233] outline-none focus:border-[#d63384] focus:ring-2 focus:ring-[#FDE6F0]"
             />
           </div>
 
-          <div className="relative mb-5">
-            <i className="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+          <label className="block text-sm font-semibold text-[#664455] mb-1.5" htmlFor="password">
+            Contraseña
+          </label>
+          <div className="relative mb-6">
+            <i className="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-[#d63384]/60"></i>
             <input
+              id="password"
               type={mostrarPassword ? 'text' : 'password'}
               name="password"
               value={form.password}
               onChange={handleChange}
-              placeholder="Contraseña"
+              placeholder="••••••••"
+              autoComplete="current-password"
               required
-              className="w-full pl-11 pr-11 py-4 rounded-2xl bg-[#f4f0c9] text-base outline-none focus:shadow-[0_0_10px_#00f7ff]"
+              className="w-full pl-11 pr-11 py-3 rounded-xl bg-white border border-pink-200 text-sm text-[#3d2233] outline-none focus:border-[#d63384] focus:ring-2 focus:ring-[#FDE6F0]"
             />
-            <i
+            <button
+              type="button"
               onClick={() => setMostrarPassword(!mostrarPassword)}
-              className={`fa-solid ${mostrarPassword ? 'fa-eye-slash' : 'fa-eye'} absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer`}
-            ></i>
-          </div>
-
-          <div className="flex justify-between items-center mb-6 text-white text-sm">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" />
-              Recordarme
-            </label>
-            <a href="#" className="text-[#00f7ff] hover:underline">
-              ¿Olvidaste tu contraseña?
-            </a>
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9a7f8c] hover:text-[#d63384]"
+              aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            >
+              <i className={`fa-solid ${mostrarPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+            </button>
           </div>
 
           <button
             type="submit"
             disabled={cargando}
-            className="w-full py-4 rounded-2xl text-white text-lg font-semibold bg-gradient-to-r from-[#18d7f5] to-[#6d45f5] hover:-translate-y-0.5 hover:shadow-[0_0_15px_rgba(0,255,255,0.4)] transition disabled:opacity-50"
+            className="w-full py-3 rounded-xl text-white text-base font-bold bg-[#d63384] hover:bg-[#b02a6d] shadow-md hover:shadow-lg transition disabled:opacity-50"
           >
-            {cargando ? 'Ingresando...' : 'Iniciar Sesión'}
+            {cargando ? 'Ingresando...' : 'Iniciar sesión'}
           </button>
         </form>
 
-        <div className="mt-8 text-[#b7bfd3] text-sm">© 2026 BellaForma</div>
+        <Link to="/" className="inline-block mt-6 text-sm font-semibold text-[#d63384] hover:underline">
+          ← Volver al inicio
+        </Link>
       </div>
     </div>
   )

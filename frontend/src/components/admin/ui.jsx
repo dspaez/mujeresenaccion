@@ -1,13 +1,13 @@
 // Componentes visuales compartidos del panel administrativo.
-// Paleta basada en LoginAdmin (diseño de Teo Valderrama):
-// fondo #07152d / #0c1f42, tarjetas #13203f, acento cian #00E5FF,
-// botón principal degradado #18d7f5 → #6d45f5, campos #f4f0c9.
+// Paleta de la aplicación "Mujer en Acción":
+// rosa principal #d63384 (hover #b02a6d), rosa suave #FDE6F0,
+// fondo crema #fdf5f0, texto #664455, tarjetas blancas con borde rosa.
 
 import { useState } from 'react'
 
 export function Tarjeta({ children, className = '' }) {
   return (
-    <div className={`bg-[#13203f] rounded-2xl p-5 sm:p-6 shadow-[0_0_25px_rgba(0,255,255,0.08)] border border-white/5 ${className}`}>
+    <div className={`bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-pink-100 ${className}`}>
       {children}
     </div>
   )
@@ -17,11 +17,11 @@ export function TituloSeccion({ icono, titulo, descripcion, accion }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
       <div>
-        <h2 className="text-white text-2xl font-bold flex items-center gap-3">
-          <i className={`fa-solid ${icono} text-[#00E5FF]`}></i>
+        <h2 className="text-[#d63384] text-2xl sm:text-3xl font-bold flex items-center gap-3">
+          <i className={`fa-solid ${icono}`}></i>
           {titulo}
         </h2>
-        {descripcion && <p className="text-[#c9d1e2] text-sm mt-1">{descripcion}</p>}
+        {descripcion && <p className="text-[#664455] text-sm mt-1">{descripcion}</p>}
       </div>
       {accion}
     </div>
@@ -30,10 +30,9 @@ export function TituloSeccion({ icono, titulo, descripcion, accion }) {
 
 export function Boton({ children, variante = 'principal', className = '', ...props }) {
   const estilos = {
-    principal:
-      'text-white bg-gradient-to-r from-[#18d7f5] to-[#6d45f5] hover:shadow-[0_0_15px_rgba(0,255,255,0.4)]',
-    secundario: 'text-[#c9d1e2] bg-white/5 hover:bg-white/10 border border-white/10',
-    peligro: 'text-white bg-red-500/80 hover:bg-red-500',
+    principal: 'text-white bg-[#d63384] hover:bg-[#b02a6d] shadow-md hover:shadow-lg',
+    secundario: 'text-[#d63384] bg-white border border-[#d63384] hover:bg-[#FDE6F0]',
+    peligro: 'text-white bg-red-500 hover:bg-red-600',
   }
   return (
     <button
@@ -48,9 +47,9 @@ export function Boton({ children, variante = 'principal', className = '', ...pro
 export function Campo({ etiqueta, ayuda, children }) {
   return (
     <label className="block mb-4">
-      <span className="block text-[#c9d1e2] text-sm font-medium mb-1.5">{etiqueta}</span>
+      <span className="block text-[#664455] text-sm font-semibold mb-1.5">{etiqueta}</span>
       {children}
-      {ayuda && <span className="block text-[#8a95b0] text-xs mt-1">{ayuda}</span>}
+      {ayuda && <span className="block text-[#9a7f8c] text-xs mt-1">{ayuda}</span>}
     </label>
   )
 }
@@ -59,10 +58,10 @@ export function Alerta({ tipo = 'error', children, onCerrar }) {
   if (!children) return null
   const estilos =
     tipo === 'error'
-      ? 'bg-red-100 text-red-600'
-      : 'bg-emerald-100 text-emerald-700'
+      ? 'bg-red-50 text-red-600 border border-red-100'
+      : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
   return (
-    <div className={`rounded-lg p-3 mb-4 text-sm flex items-start justify-between gap-3 ${estilos}`}>
+    <div className={`rounded-xl p-3 mb-4 text-sm flex items-start justify-between gap-3 ${estilos}`}>
       <span>{children}</span>
       {onCerrar && (
         <button onClick={onCerrar} className="opacity-60 hover:opacity-100" aria-label="Cerrar aviso">
@@ -75,8 +74,8 @@ export function Alerta({ tipo = 'error', children, onCerrar }) {
 
 export function Cargando({ texto = 'Cargando...' }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-12 text-[#c9d1e2]">
-      <i className="fa-solid fa-spinner fa-spin text-[#00E5FF]"></i>
+    <div className="flex items-center justify-center gap-3 py-12 text-[#664455]">
+      <i className="fa-solid fa-spinner fa-spin text-[#d63384]"></i>
       {texto}
     </div>
   )
@@ -84,8 +83,8 @@ export function Cargando({ texto = 'Cargando...' }) {
 
 export function Vacio({ icono, texto }) {
   return (
-    <div className="text-center py-12 text-[#8a95b0]">
-      <i className={`fa-solid ${icono} text-4xl mb-3 block`}></i>
+    <div className="text-center py-12 text-[#9a7f8c]">
+      <i className={`fa-solid ${icono} text-4xl mb-3 block text-pink-200`}></i>
       <p>{texto}</p>
     </div>
   )
@@ -100,7 +99,7 @@ export function BotonEliminar({ onConfirmar, etiqueta = 'Eliminar' }) {
     return (
       <button
         onClick={() => setConfirmando(true)}
-        className="text-red-300 hover:text-red-200 text-sm inline-flex items-center gap-1.5"
+        className="text-red-500 hover:text-red-600 text-sm font-medium inline-flex items-center gap-1.5"
       >
         <i className="fa-solid fa-trash"></i> {etiqueta}
       </button>
@@ -109,7 +108,7 @@ export function BotonEliminar({ onConfirmar, etiqueta = 'Eliminar' }) {
 
   return (
     <span className="inline-flex items-center gap-2 text-sm">
-      <span className="text-[#c9d1e2]">¿Seguro?</span>
+      <span className="text-[#664455]">¿Seguro?</span>
       <button
         disabled={procesando}
         onClick={async () => {
@@ -118,14 +117,14 @@ export function BotonEliminar({ onConfirmar, etiqueta = 'Eliminar' }) {
           setProcesando(false)
           setConfirmando(false)
         }}
-        className="text-white bg-red-500/80 hover:bg-red-500 px-2.5 py-1 rounded-lg disabled:opacity-50"
+        className="text-white bg-red-500 hover:bg-red-600 px-2.5 py-1 rounded-lg disabled:opacity-50"
       >
         {procesando ? 'Eliminando...' : 'Sí, eliminar'}
       </button>
       <button
         disabled={procesando}
         onClick={() => setConfirmando(false)}
-        className="text-[#c9d1e2] hover:text-white px-2"
+        className="text-[#664455] hover:text-[#d63384] px-2"
       >
         Cancelar
       </button>

@@ -1,7 +1,7 @@
 // Utilidades compartidas del panel administrativo
 
 export const claseCampo =
-  'w-full px-4 py-3 rounded-xl bg-[#f4f0c9] text-[#07152d] text-sm outline-none focus:shadow-[0_0_10px_#00f7ff]'
+  'w-full px-4 py-3 rounded-xl bg-white border border-pink-200 text-[#3d2233] text-sm outline-none focus:border-[#d63384] focus:ring-2 focus:ring-[#FDE6F0]'
 
 // Las columnas de fecha son TIMESTAMP sin zona horaria y Supabase guarda
 // NOW() en UTC. Sin la "Z", el navegador lo leería como hora local

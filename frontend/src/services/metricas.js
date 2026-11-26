@@ -9,6 +9,22 @@ async function contar(tabla) {
   return count ?? 0
 }
 
+// Registrar que una usuaria vio o descargó un recurso (POST /visualizaciones).
+// Con sesión se guarda su id; sin sesión, la visita queda anónima.
+// Nunca interrumpe a la usuaria: si falla, solo se registra en consola.
+export async function registrarVisualizacion(recursoId) {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const usuarioId = data?.session?.user?.id || null
+    const { error } = await supabase
+      .from('visualizaciones')
+      .insert([{ recurso_id: recursoId, usuario_id: usuarioId }])
+    if (error) console.warn('No se registró la visualización:', error.message)
+  } catch (e) {
+    console.warn('No se registró la visualización:', e?.message)
+  }
+}
+
 // Resumen de uso para el panel administrativo (GET /metricas/resumen)
 // Devuelve totales y los recursos más vistos.
 export async function obtenerResumen() {

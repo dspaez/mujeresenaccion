@@ -9,18 +9,47 @@ export async function getModulos() {
   return data
 }
 
-// Listar módulos ordenados por fecha de creación (panel administrativo)
-export async function obtenerModulos() {
+// Listar módulos en el orden definido por la administradora.
+// conTiposRecursos: incluye el tipo de cada recurso (para contar videos, PDFs, etc.)
+export async function obtenerModulos({ conTiposRecursos = false } = {}) {
   try {
     const { data, error } = await supabase
       .from('modulos')
-      .select('*')
+      .select(conTiposRecursos ? '*, recursos(tipo)' : '*')
+      .order('orden', { ascending: true })
       .order('fecha_creacion', { ascending: true })
     if (error) return { ok: false, data: [], error: error.message }
     return { ok: true, data, error: null }
   } catch {
     return { ok: false, data: [], error: 'No se pudieron cargar los módulos.' }
   }
+}
+
+// Obtener un módulo por su slug con todos sus recursos (página pública /modulo/:slug)
+export async function obtenerModuloPorSlug(slug) {
+  try {
+    const { data, error } = await supabase
+      .from('modulos')
+      .select('*, recursos(*)')
+      .eq('slug', slug)
+      .order('fecha_creacion', { referencedTable: 'recursos', ascending: true })
+      .maybeSingle()
+    if (error) return { ok: false, data: null, error: error.message }
+    return { ok: true, data, error: null }
+  } catch {
+    return { ok: false, data: null, error: 'No se pudo cargar el módulo.' }
+  }
+}
+
+// Convierte un título en slug para la URL: "Cuidado de la Piel" -> "cuidado-de-la-piel"
+export function generarSlug(texto) {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }
 
 // Crear un módulo (solo administradoras, validado por RLS)

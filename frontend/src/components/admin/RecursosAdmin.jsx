@@ -157,7 +157,7 @@ export default function RecursosAdmin({ irA }) {
 
       {formAbierto && modulos && (
         <Tarjeta className="mb-6">
-          <h3 className="text-white font-semibold mb-4">Subir recurso</h3>
+          <h3 className="text-[#3d2233] font-semibold mb-4">Subir recurso</h3>
           <form onSubmit={guardar}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
               <Campo etiqueta="Módulo *">
@@ -185,8 +185,8 @@ export default function RecursosAdmin({ irA }) {
                       }}
                       className={`py-3 rounded-xl text-sm font-medium transition border ${
                         form.tipo === t.valor
-                          ? 'border-[#00E5FF] bg-[#00E5FF]/10 text-white'
-                          : 'border-white/10 bg-white/5 text-[#c9d1e2] hover:bg-white/10'
+                          ? 'border-[#d63384] bg-[#FDE6F0] text-[#d63384]'
+                          : 'border-pink-100 bg-[#fdf5f0] text-[#664455] hover:bg-[#FDE6F0]'
                       }`}
                     >
                       <i className={`fa-solid ${t.icono} mr-1.5`}></i>
@@ -203,7 +203,7 @@ export default function RecursosAdmin({ irA }) {
                 type="file"
                 accept={REGLAS_ARCHIVO[form.tipo].aceptar}
                 onChange={(e) => elegirArchivo(e.target.files[0])}
-                className="block w-full text-sm text-[#c9d1e2] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20"
+                className="block w-full text-sm text-[#664455] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#FDE6F0] file:text-[#d63384] file:font-semibold hover:file:bg-pink-200"
               />
             </Campo>
 
@@ -251,8 +251,8 @@ export default function RecursosAdmin({ irA }) {
               onClick={() => cambiarFiltro(m.id)}
               className={`px-3 py-1.5 rounded-full text-sm transition ${
                 filtroModulo === m.id
-                  ? 'bg-[#00E5FF] text-[#07152d] font-semibold'
-                  : 'bg-white/5 text-[#c9d1e2] hover:bg-white/10'
+                  ? 'bg-[#d63384] text-white font-semibold'
+                  : 'bg-[#fdf5f0] text-[#664455] hover:bg-[#FDE6F0]'
               }`}
             >
               {m.titulo}
@@ -272,15 +272,15 @@ export default function RecursosAdmin({ irA }) {
         <div className="space-y-3">
           {recursos.map((r) => (
             <Tarjeta key={r.id} className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-[#00E5FF]/10 flex items-center justify-center shrink-0">
-                <i className={`fa-solid ${ICONO_TIPO[r.tipo] || 'fa-file'} text-[#00E5FF] text-xl`}></i>
+              <div className="w-12 h-12 rounded-xl bg-[#FDE6F0] flex items-center justify-center shrink-0">
+                <i className={`fa-solid ${ICONO_TIPO[r.tipo] || 'fa-file'} text-[#d63384] text-xl`}></i>
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-white font-semibold truncate">{r.titulo}</h3>
-                <p className="text-[#8a95b0] text-xs mt-0.5">
+                <h3 className="text-[#3d2233] font-semibold truncate">{r.titulo}</h3>
+                <p className="text-[#9a7f8c] text-xs mt-0.5">
                   {r.modulos?.titulo || 'Sin módulo'} · {formatearFecha(r.fecha_creacion)}
                 </p>
-                {r.descripcion && <p className="text-[#c9d1e2] text-sm mt-1 line-clamp-2">{r.descripcion}</p>}
+                {r.descripcion && <p className="text-[#664455] text-sm mt-1 line-clamp-2">{r.descripcion}</p>}
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 {r.url_archivo && (
@@ -288,7 +288,7 @@ export default function RecursosAdmin({ irA }) {
                     href={r.url_archivo}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#00f7ff] hover:underline text-sm inline-flex items-center gap-1.5"
+                    className="text-[#d63384] hover:underline text-sm inline-flex items-center gap-1.5"
                   >
                     <i className="fa-solid fa-arrow-up-right-from-square"></i> Ver
                   </a>

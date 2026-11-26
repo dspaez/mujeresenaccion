@@ -1,8 +1,42 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import './HomeModulos.css';
+import { obtenerModulos } from '../services/modulos';
+
+const ESTILO_BADGE = "bg-[#FDE6F0] text-[#D82973]";
+const IMAGEN_POR_DEFECTO = "https://cdn-icons-png.flaticon.com/512/3135/3135768.png";
+
+// Texto de la etiqueta según los recursos del módulo
+function textoBadge(recursos = []) {
+  const videos = recursos.filter((r) => r.tipo === 'video').length;
+  if (videos > 0) return `${videos} video${videos === 1 ? '' : 's'}`;
+  const otros = recursos.length;
+  if (otros > 0) return `${otros} recurso${otros === 1 ? '' : 's'}`;
+  return 'Próximamente';
+}
+
+// Tarjeta fija del buzón de sugerencias (no es un módulo de la base de datos)
+const TARJETA_SUGERENCIAS = {
+  title: "SUGERENCIAS",
+  desc: "Comparte tus ideas para mejorar la plataforma.",
+  badge: "Nuevo",
+  bgBadge: ESTILO_BADGE,
+  image: "https://cdn-icons-png.flaticon.com/512/942/942748.png",
+  link: "/modulo/sugerencias"
+};
 
 export default function HomeModulos() {
+  // null = cargando; si Supabase no responde se usa la lista de respaldo
+  const [modulosBD, setModulosBD] = useState(null);
 
-  const modules = [
+  useEffect(() => {
+    obtenerModulos({ conTiposRecursos: true }).then(({ ok, data }) => {
+      setModulosBD(ok && data.length > 0 ? data : []);
+    });
+  }, []);
+
+  // Lista de respaldo: módulos originales del sitio
+  const respaldo = [
     {
       title: "NUTRICION",
       desc: "Videos, PDFs y consejos sobre alimentación saludable para cuidadoras",
@@ -35,15 +69,24 @@ export default function HomeModulos() {
       image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQOFAVAdxQYgiNQFyzi0NSMDDbMEAe9-UZucZ5MmaySmuzLv49Ojj__LY&s=10",
       link: "/modulo/comunicacion-asertiva"
     },
+  ];
 
-{
-      title: "SUGERENCIAS",
-      desc: "Comparte tus ideas para mejorar la plataforma.",
-      badge: "Nuevo",
-      bgBadge: "bg-[#FDE6F0] text-[#D82973]",
-      image: "https://cdn-icons-png.flaticon.com/512/942/942748.png",
-      link: "/modulo/sugerencias"
-    }
+  const modules = [
+    ...(modulosBD && modulosBD.length > 0
+      ? modulosBD
+          .filter((m) => m.slug)
+          .map((m) => ({
+            title: m.titulo.toUpperCase(),
+            desc: m.descripcion || '',
+            badge: textoBadge(m.recursos),
+            bgBadge: ESTILO_BADGE,
+            image: m.imagen_url || IMAGEN_POR_DEFECTO,
+            link: `/modulo/${m.slug}`
+          }))
+      : modulosBD === null
+        ? []
+        : respaldo),
+    TARJETA_SUGERENCIAS
   ];
 
   const rosaPrincipal = '#D82973';
@@ -142,12 +185,16 @@ export default function HomeModulos() {
             />
           </header>
 
+          {modulosBD === null && (
+            <p className="mb-6 text-sm" style={{ color: '#664455' }}>Cargando módulos...</p>
+          )}
+
           {/* Cuadrícula de módulos totalmente responsiva */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 lg:gap-8">
             {modules.map((m, i) => (
-              <a
-                key={i}
-                href={m.link}
+              <Link
+                key={m.link || i}
+                to={m.link}
                 className="flex items-center md:flex-col bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100/70 hover:shadow-xl hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 group cursor-pointer block"
                 style={{ textDecoration: 'none' }}
               >
@@ -155,6 +202,7 @@ export default function HomeModulos() {
                   <img
                     src={m.image}
                     alt={m.title}
+                    onError={(e) => { if (e.currentTarget.src !== IMAGEN_POR_DEFECTO) e.currentTarget.src = IMAGEN_POR_DEFECTO; }}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -181,7 +229,7 @@ export default function HomeModulos() {
                     </span>
                   </div>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>

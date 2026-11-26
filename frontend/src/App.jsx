@@ -7,11 +7,8 @@ import Registro from './pages/Registro';
 import LoginAdmin from './pages/LoginAdmin';
 import PanelAdmin from './pages/PanelAdmin';
 import HomeModulos from './pages/HomeModulos';
-import Nutricion from "./pages/Nutricion";
-import ImagenPersonal from "./pages/ImagenPersonal";
-import CuidadoPiel from "./pages/CuidadoPiel";
-import ComunicacionAsertiva from "./pages/ComunicacionAsertiva";
 import Sugerencias from "./pages/sugerencias";
+import ModuloDetalle from "./pages/ModuloDetalle";
 
 
 // Sección ¿Cómo funciona?
@@ -181,19 +178,13 @@ function Layout() {
               </div>
             }
           />
-          <Route path="/modulo/nutricion" element={<Nutricion />} />
-          <Route path="/modulo/imagen-personal" element={<ImagenPersonal />} />
-          <Route path="/modulo/cuidado-piel" element={<CuidadoPiel />} />
-
-          {/* NUEVA RUTA */}
-          <Route
-            path="/modulo/comunicacion-asertiva"
-            element={<ComunicacionAsertiva />}
-          />
           <Route
           path="/modulo/sugerencias"
           element={<Sugerencias />}
           />
+          {/* Cualquier otro módulo se carga desde Supabase por su slug
+              (nutricion, imagen-personal, cuidado-piel, comunicacion-asertiva...) */}
+          <Route path="/modulo/:slug" element={<ModuloDetalle />} />
 
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />

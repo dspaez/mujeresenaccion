@@ -78,7 +78,7 @@ export default function SugerenciasAdmin() {
 
       {filtradas.length > 0 && (
         <>
-          <p className="text-[#8a95b0] text-sm mb-3">
+          <p className="text-[#9a7f8c] text-sm mb-3">
             {filtradas.length} de {sugerencias.length} sugerencia{sugerencias.length === 1 ? '' : 's'}
           </p>
           <div className="space-y-3">
@@ -86,10 +86,10 @@ export default function SugerenciasAdmin() {
               <Tarjeta key={s.id}>
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
                   <div className="min-w-0">
-                    <p className="text-white font-semibold">{s.nombre}</p>
-                    <p className="text-[#8a95b0] text-xs mt-0.5">
+                    <p className="text-[#3d2233] font-semibold">{s.nombre}</p>
+                    <p className="text-[#9a7f8c] text-xs mt-0.5">
                       {s.correo ? (
-                        <a href={`mailto:${s.correo}`} className="text-[#00f7ff] hover:underline">{s.correo}</a>
+                        <a href={`mailto:${s.correo}`} className="text-[#d63384] hover:underline">{s.correo}</a>
                       ) : (
                         'Sin correo'
                       )}
@@ -98,12 +98,12 @@ export default function SugerenciasAdmin() {
                     </p>
                   </div>
                   {s.categoria && (
-                    <span className="self-start px-3 py-1 rounded-full bg-[#00E5FF]/10 text-[#00E5FF] text-xs font-medium shrink-0">
+                    <span className="self-start px-3 py-1 rounded-full bg-[#FDE6F0] text-[#d63384] text-xs font-medium shrink-0">
                       {s.categoria}
                     </span>
                   )}
                 </div>
-                <p className="text-[#c9d1e2] text-sm whitespace-pre-line leading-relaxed">{s.mensaje}</p>
+                <p className="text-[#664455] text-sm whitespace-pre-line leading-relaxed">{s.mensaje}</p>
                 <div className="mt-4 text-right">
                   <BotonEliminar onConfirmar={() => eliminar(s.id)} />
                 </div>

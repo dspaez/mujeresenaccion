@@ -1,8 +1,9 @@
-// Panel administrativo - continúa el diseño de LoginAdmin (Teo Valderrama)
+// Panel administrativo - mismo diseño que el resto de "Mujer en Acción"
 // Ruta protegida: solo usuarias con rol 'administrador' en la tabla perfiles.
 
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import LogoMies from '../assets/logoMies.png'
 import { obtenerSesion, esAdmin, cerrarSesion, onCambioAuth } from '../services/auth'
 import ResumenAdmin from '../components/admin/ResumenAdmin'
 import ModulosAdmin from '../components/admin/ModulosAdmin'
@@ -65,7 +66,7 @@ export default function PanelAdmin() {
 
   if (verificando) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#07152d] to-[#0c1f42]">
+      <div className="min-h-screen flex items-center justify-center bg-[#fdf5f0]">
         <Cargando texto="Verificando acceso..." />
       </div>
     )
@@ -74,70 +75,74 @@ export default function PanelAdmin() {
   const { Componente } = seccionActual
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#07152d] to-[#0c1f42] lg:flex">
-      {/* Barra lateral (escritorio) / superior (móvil) */}
-      <aside className="lg:w-64 lg:min-h-screen bg-[#0a1834] border-b lg:border-b-0 lg:border-r border-white/5 lg:flex lg:flex-col shrink-0">
-        <div className="flex items-center justify-between gap-3 px-5 py-4 lg:py-6">
-          <div className="flex items-center gap-3">
-            <svg viewBox="0 0 100 100" fill="#00E5FF" className="w-10 h-10 shrink-0" aria-hidden="true">
-              <circle cx="50" cy="20" r="10" />
-              <path d="M30 55c0-12 9-20 20-20s20 8 20 20v5H30z" />
-              <path
-                d="M70 35l15 5v15c0 12-8 22-15 25-7-3-15-13-15-25V40z"
-                fill="none"
-                stroke="#00E5FF"
-                strokeWidth="4"
-              />
-            </svg>
-            <div>
-              <p className="text-white font-bold leading-tight">BellaForma</p>
-              <p className="text-[#8a95b0] text-xs">Panel Administrativo</p>
-            </div>
+    <div className="min-h-screen bg-[#fdf5f0] flex flex-col">
+      {/* Encabezado: mismo estilo que la barra principal del sitio */}
+      <header className="bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] px-4 sm:px-[5%] py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <img src={LogoMies} alt="Logo Ministerio de Inclusión Económica y Social" className="h-10 sm:h-12 w-auto shrink-0" />
+          <div className="min-w-0">
+            <p className="font-black uppercase tracking-wide text-[#d63384] leading-tight text-base sm:text-xl truncate" style={{ fontFamily: "'Montserrat', 'Arial Black', sans-serif" }}>
+              Mujer en Acción
+            </p>
+            <p className="text-[#664455] text-xs">Panel administrativo</p>
           </div>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <span className="hidden md:inline text-sm text-[#664455] truncate max-w-56" title={correo}>
+            <i className="fa-solid fa-circle-user text-[#d63384] mr-1.5"></i>
+            {correo}
+          </span>
+          <Link
+            to="/"
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#d63384] border border-[#d63384] hover:bg-[#FDE6F0] transition"
+          >
+            <i className="fa-solid fa-house"></i> Ver sitio
+          </Link>
           <button
             onClick={salir}
-            className="lg:hidden text-[#c9d1e2] hover:text-white text-sm"
-            aria-label="Cerrar sesión"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-white bg-[#d63384] hover:bg-[#b02a6d] transition"
           >
             <i className="fa-solid fa-right-from-bracket"></i>
+            <span className="hidden sm:inline">Salir</span>
           </button>
         </div>
+      </header>
 
-        <nav className="flex lg:flex-col gap-1 px-3 pb-3 lg:pb-0 overflow-x-auto">
-          {SECCIONES.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => irA(s.id)}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm whitespace-nowrap transition ${
-                seccionActual.id === s.id
-                  ? 'bg-[#00E5FF]/10 text-white font-semibold shadow-[inset_3px_0_0_#00E5FF]'
-                  : 'text-[#c9d1e2] hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              <i className={`fa-solid ${s.icono} w-4 ${seccionActual.id === s.id ? 'text-[#00E5FF]' : ''}`}></i>
-              {s.etiqueta}
-            </button>
-          ))}
+      <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 lg:flex lg:gap-8">
+        {/* Menú de secciones: lateral en escritorio, pestañas en móvil */}
+        <nav className="lg:w-56 shrink-0 mb-6 lg:mb-0">
+          <div className="flex lg:flex-col gap-2 overflow-x-auto pb-1 lg:sticky lg:top-6">
+            {SECCIONES.map((s) => {
+              const activa = seccionActual.id === s.id
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => irA(s.id)}
+                  className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition ${
+                    activa
+                      ? 'bg-[#d63384] text-white shadow-md'
+                      : 'bg-white text-[#664455] border border-pink-100 hover:border-[#d63384] hover:text-[#d63384]'
+                  }`}
+                >
+                  <i className={`fa-solid ${s.icono} w-4`}></i>
+                  {s.etiqueta}
+                </button>
+              )
+            })}
+          </div>
         </nav>
 
-        <div className="hidden lg:block mt-auto p-5 border-t border-white/5">
-          <p className="text-[#8a95b0] text-xs mb-1">Sesión iniciada como</p>
-          <p className="text-white text-sm truncate mb-4" title={correo}>{correo}</p>
-          <Link to="/" className="flex items-center gap-2 text-[#c9d1e2] hover:text-white text-sm mb-3">
-            <i className="fa-solid fa-house w-4"></i> Ver sitio público
-          </Link>
-          <button onClick={salir} className="flex items-center gap-2 text-[#c9d1e2] hover:text-white text-sm">
-            <i className="fa-solid fa-right-from-bracket w-4"></i> Cerrar sesión
-          </button>
-        </div>
-      </aside>
-
-      <main className="flex-1 min-w-0 p-4 sm:p-8">
-        <div className="max-w-5xl mx-auto">
+        <main className="flex-1 min-w-0">
           <Componente irA={irA} />
-        </div>
-        <p className="text-center text-[#8a95b0] text-xs mt-12">© 2026 BellaForma · Mujer en Acción</p>
-      </main>
+        </main>
+      </div>
+
+      {/* Pie: mismo que las páginas internas del sitio */}
+      <footer className="w-full px-4 py-5 bg-[#fdf5f0] border-t border-[#eee] text-center text-xs sm:text-[13px] text-[#664455]">
+        <h4 className="text-[#d63384] font-bold text-sm mb-1.5">Mujer en Acción</h4>
+        <p className="my-0.5">Proyecto de vinculación comunitaria - Instituto Superior Tecnológico Rumiñahui</p>
+        <p className="my-0.5">Sistemas y Gestión de Datos y Estética Integral - 2026-2027</p>
+      </footer>
     </div>
   )
 }
